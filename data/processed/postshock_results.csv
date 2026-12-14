@@ -1,0 +1,4 @@
+model,RMSE,MAE,DirAcc,DirAcc_n,n
+RandomWalk,1.5216,0.7239,0.0,57,57
+"SARIMAX(1, 1, 0)+exog",1.3401,0.6576,0.7719,57,57
+"ARIMA(1, 0, 0)",1.5099,0.7027,0.6842,57,57

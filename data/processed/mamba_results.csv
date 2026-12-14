@@ -1,0 +1,2 @@
+model,RMSE,MAE,DirAcc,DirAcc_n,n
+Mamba,0.6342,0.3973,0.6184,76,84

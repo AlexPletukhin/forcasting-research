@@ -1,0 +1,2 @@
+model,RMSE,MAE,DirAcc,DirAcc_n,n
+ITransformer,0.5715,0.4239,0.6974,76,84

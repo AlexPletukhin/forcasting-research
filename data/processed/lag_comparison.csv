@@ -1,0 +1,4 @@
+lags,lag_spec,model,RMSE,MAE,DirAcc,DirAcc_n,n,test_from,test_to
+all_lag1,"rate=1, brent=1, usd_rub=1","SARIMAX(1, 1, 0)+exog",0.4439,0.2864,0.7632,76,84,2015-01-01,2021-12-01
+brent_lag6,"rate=1, brent=6, usd_rub=1","SARIMAX(1, 1, 0)+exog",0.4434,0.2934,0.8289,76,84,2015-01-01,2021-12-01
+all_lag6,"rate=6, brent=6, usd_rub=6","SARIMAX(1, 1, 0)+exog",0.4906,0.3204,0.7895,76,84,2015-01-01,2021-12-01
