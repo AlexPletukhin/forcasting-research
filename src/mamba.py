@@ -128,6 +128,9 @@ def _mamba_config() -> dict:
         "seed": config.MAMBA_SEED,
         "variables": config.NEURAL_VARIABLES,
         "target": config.NEURAL_TARGET,
+        "early_stopping": config.MAMBA_EARLY_STOPPING,
+        "val_size": config.EARLY_STOPPING_VAL_SIZE,
+        "patience": config.EARLY_STOPPING_PATIENCE,
     }
 
 

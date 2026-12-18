@@ -1,0 +1,5 @@
+model,lookback,d_model,early_stopping,RMSE,MAE,DirAcc,DirAcc_n,n
+ITransformer,12,32,False,0.5841,0.4685,0.5833,24,24
+ITransformer,12,64,False,0.6014,0.4782,0.5833,24,24
+Mamba,12,32,False,0.7926,0.6533,0.625,24,24
+Mamba,12,16,False,0.7558,0.6234,0.5833,24,24

@@ -1,0 +1,12 @@
+model,lookback,d_model,early_stopping,RMSE,MAE,DirAcc,DirAcc_n,n,best_on_fold
+ITransformer,6,32,False,0.7002,0.5547,0.4583,24,24,False
+ITransformer,12,16,False,0.7575,0.553,0.375,24,24,False
+ITransformer,12,32,False,0.6175,0.4748,0.4167,24,24,False
+ITransformer,12,32,True,0.8177,0.5859,0.375,24,24,False
+ITransformer,12,64,False,0.493,0.3971,0.625,24,24,True
+ITransformer,24,32,False,0.6696,0.5311,0.3333,24,24,False
+Mamba,6,32,False,0.4597,0.4022,0.5417,24,24,False
+Mamba,12,16,False,0.4003,0.3258,0.625,24,24,True
+Mamba,12,32,False,0.4415,0.3654,0.4583,24,24,False
+Mamba,12,32,True,0.5811,0.4785,0.7083,24,24,False
+Mamba,24,32,False,0.4449,0.3625,0.4583,24,24,False

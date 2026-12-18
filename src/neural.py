@@ -72,6 +72,9 @@ def _model_config() -> dict:
         "lookback": config.NEURAL_LOOKBACK,
         "variables": config.NEURAL_VARIABLES,
         "target": config.NEURAL_TARGET,
+        "early_stopping": config.NEURAL_EARLY_STOPPING,
+        "val_size": config.EARLY_STOPPING_VAL_SIZE,
+        "patience": config.EARLY_STOPPING_PATIENCE,
     }
 
 
@@ -120,16 +123,52 @@ def train_and_forecast(values: np.ndarray, test_idx: int, cfg: dict,
     X_t = torch.from_numpy(Xs)
     Y_t = torch.from_numpy(Ys).unsqueeze(1)     # [n, 1, n_vars]
 
-    model.train()
-    for _ in range(cfg["epochs"]):
-        perm = torch.randperm(len(X_t))
-        for start in range(0, len(X_t), cfg["batch_size"]):
-            idx = perm[start:start + cfg["batch_size"]]
-            opt.zero_grad()
-            pred = model(X_t[idx])
-            loss = loss_fn(pred[:, :, target_idx], Y_t[idx][:, :, target_idx])
-            loss.backward()
-            opt.step()
+    # опциональный early stopping по последним val_size origin'ам обучающей истории
+    early = bool(cfg.get("early_stopping", False))
+    val_size = int(cfg.get("val_size", 0))
+    patience = int(cfg.get("patience", 0))
+
+    if early and val_size > 0 and len(X_t) > val_size + 2:
+        X_tr, Y_tr = X_t[:-val_size], Y_t[:-val_size]
+        X_va, Y_va = X_t[-val_size:], Y_t[-val_size:]
+        best_state = None
+        best_loss = float("inf")
+        wait = 0
+        for _ in range(cfg["epochs"]):
+            model.train()
+            perm = torch.randperm(len(X_tr))
+            for start in range(0, len(X_tr), cfg["batch_size"]):
+                idx = perm[start:start + cfg["batch_size"]]
+                opt.zero_grad()
+                pred = model(X_tr[idx])
+                loss = loss_fn(pred[:, :, target_idx], Y_tr[idx][:, :, target_idx])
+                loss.backward()
+                opt.step()
+            model.eval()
+            with torch.no_grad():
+                val_pred = model(X_va)
+                val_loss = float(loss_fn(val_pred[:, :, target_idx], Y_va[:, :, target_idx]))
+            if val_loss < best_loss - 1e-8:
+                best_loss = val_loss
+                best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+                wait = 0
+            else:
+                wait += 1
+                if patience > 0 and wait >= patience:
+                    break
+        if best_state is not None:
+            model.load_state_dict(best_state)
+    else:
+        model.train()
+        for _ in range(cfg["epochs"]):
+            perm = torch.randperm(len(X_t))
+            for start in range(0, len(X_t), cfg["batch_size"]):
+                idx = perm[start:start + cfg["batch_size"]]
+                opt.zero_grad()
+                pred = model(X_t[idx])
+                loss = loss_fn(pred[:, :, target_idx], Y_t[idx][:, :, target_idx])
+                loss.backward()
+                opt.step()
 
     model.eval()
     with torch.no_grad():

@@ -15,6 +15,8 @@
 Нейросетевые модели:
     itransformer  ITransformer на основном протоколе сплитов
     mamba         Mamba (selective SSM) на основном протоколе сплитов
+    validation    валидационный выбор lookback/early stopping/ёмкости (2013–2014)
+    validation_robustness  проверка ёмкости на втором окне (2011–2012)
 
 Внешние данные:
     external          влияние внешних CPI других стран (SARIMAX)
@@ -25,7 +27,7 @@
 import argparse
 
 from src import (config, dataset, experiments, external, mamba, models, neural,
-                 plots, splits)
+                 plots, splits, validation)
 
 
 def step_merge() -> None:
@@ -54,6 +56,8 @@ STEPS = {
     "postshock": ("Baseline на пост-шоковом периоде", experiments.check_postshock),
     "itransformer": ("ITransformer", neural.run_itransformer),
     "mamba": ("Mamba", mamba.run_mamba),
+    "validation": ("Валидационная настройка нейросетей", validation.tune_models),
+    "validation_robustness": ("Проверка устойчивости валидации", validation.check_robustness),
     "external": ("Внешние CPI других стран", external.compare_external_cpi),
     "history": ("Расширенная история обучения", external.compare_extended_history),
     "external_history": ("Внешние CPI на расширенной истории", external.compare_external_on_extended),

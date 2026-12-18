@@ -84,6 +84,24 @@ MAIN_HISTORY_START = "2005-01-01"
 # Начала истории для сравнения (2013-09 — базовый датасет, остальные — расширенные)
 HISTORY_STARTS = ("2013-09-01", "2008-01-01", "2005-01-01", "2000-01-01")
 
+# ---------- ВАЛИДАЦИОННАЯ НАСТРОЙКА ----------
+# Период выбора гиперпараметров нейросетей — строго до теста 2015-01…2021-12.
+VALID_START = "2013-01-01"
+VALID_END = "2014-12-01"
+VALID_LOOKBACKS = (6, 12, 24)
+# Исходная (до настройки) ёмкость и кандидаты ёмкости (d_model)
+VALID_BASE_D_MODEL = {"ITransformer": 32, "Mamba": 32}
+VALID_CAPACITIES = {"ITransformer": (16, 32, 64), "Mamba": (16, 32)}
+EARLY_STOPPING_VAL_SIZE = 12     # последние 12 origin'ов обучения — внутренняя валидация
+EARLY_STOPPING_PATIENCE = 15
+VALIDATION_RESULTS_CSV = DATA_PROCESSED / "validation_results.csv"
+
+# Второе валидационное окно для проверки устойчивости выбора ёмкости
+VALID_ROBUST_START = "2011-01-01"
+VALID_ROBUST_END = "2012-12-01"
+VALID_ROBUSTNESS_CAPACITIES = {"ITransformer": (32, 64), "Mamba": (32, 16)}
+VALID_ROBUSTNESS_CSV = DATA_PROCESSED / "validation_robustness.csv"
+
 # ---------- ПРОВЕРКИ УСТОЙЧИВОСТИ ----------
 # Схемы окна обучения: (название, размер окна; None — расширяющееся).
 WINDOW_SCHEMES = (
@@ -116,8 +134,8 @@ EXOG_LAG = 1           # экзогенные берём с лагом, чтоб
 # Переменные-токены (все ряды на входе) и оцениваемая переменная.
 NEURAL_VARIABLES = ["inflation", "rate", "brent", "usd_rub"]
 NEURAL_TARGET = "inflation"
-NEURAL_LOOKBACK = 12        # длина входного окна (месяцев)
-NEURAL_D_MODEL = 32
+NEURAL_LOOKBACK = 12        # длина входного окна (месяцев), подтверждена на валидации
+NEURAL_D_MODEL = 32         # ёмкость: альтернативы на валидации не дали устойчивого выигрыша
 NEURAL_N_HEADS = 4
 NEURAL_N_LAYERS = 2
 NEURAL_D_FF = 64
@@ -127,11 +145,12 @@ NEURAL_WEIGHT_DECAY = 1e-4
 NEURAL_EPOCHS = 100
 NEURAL_BATCH_SIZE = 16
 NEURAL_SEED = 42
+NEURAL_EARLY_STOPPING = False
 
 # ---------- Mamba ----------
 # Гиперпараметры заданы априорно, в том же масштабе, что у ITransformer.
 MAMBA_LOOKBACK = 12
-MAMBA_D_MODEL = 32
+MAMBA_D_MODEL = 32           # ёмкость: альтернативы на валидации не дали устойчивого выигрыша
 MAMBA_D_STATE = 16
 MAMBA_D_CONV = 4
 MAMBA_EXPAND = 2
@@ -142,6 +161,7 @@ MAMBA_WEIGHT_DECAY = 1e-4
 MAMBA_EPOCHS = 100
 MAMBA_BATCH_SIZE = 16
 MAMBA_SEED = 42
+MAMBA_EARLY_STOPPING = False
 
 # ---------- ВИЗУАЛИЗАЦИЯ ----------
 STRUCTURAL_BREAKS = ("2014-12-01", "2022-02-01")
